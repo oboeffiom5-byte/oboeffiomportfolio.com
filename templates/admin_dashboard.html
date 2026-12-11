@@ -1,0 +1,66 @@
+{% extends "account_base.html" %}
+{% block title %}Admin overview · TechNerd Dev{% endblock %}
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <a class="brand sidebar-brand" href="/admin/dashboard"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <a class="side-link active" href="/admin/dashboard"><span>▦</span> Overview</a>
+        <a class="side-link" href="#users-section"><span>◎</span> User accounts</a>
+        <a class="side-link" href="#activity-section"><span>◷</span> Activity log</a>
+        <a class="side-link" href="/profile"><span>◎</span> My profile</a>
+        <a class="side-link" href="/settings"><span>⚙</span> Account settings</a>
+        <div class="sidebar-bottom"><div class="sidebar-profile">{% if profile_image %}<img class="avatar avatar-photo" src="{{ url_for('static', filename=profile_image) }}" alt="Admin profile">{% else %}<span class="avatar">{{ username[:1]|upper }}</span>{% endif %}<span><b>{{ username }}</b><small>Administrator</small></span></div><a class="side-logout" href="/logout">Sign out <span>↗</span></a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-topbar"><button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button><div><span class="eyebrow">WORKSPACE / OVERVIEW</span><h1>Dashboard</h1></div><div class="admin-top-right"><span class="admin-live"><i></i> Live overview</span>{% if profile_image %}<img class="avatar avatar-photo" src="{{ url_for('static', filename=profile_image) }}" alt="Admin profile">{% else %}<span class="avatar">{{ username[:1]|upper }}</span>{% endif %}</div></header>
+        <div class="admin-content">
+            {% if database_error %}<div class="alert error">The database could not be reached. Check your DATABASE_URL and refresh this page.</div>{% endif %}
+            <section class="admin-welcome"><div><span class="welcome-kicker">HERE'S YOUR OVERVIEW</span><h2>Good to see you, {{ username }}<span class="brand-dot">.</span></h2><p>Here's what's happening across your user community.</p></div><div class="welcome-date" id="admin-date"></div></section>
+            <section class="stats-grid">
+                <article class="stat-card stat-primary"><div class="stat-top"><span>Total users</span><span class="stat-symbol">◎</span></div><strong data-count="{{ total_users }}">{{ total_users }}</strong><small>All registered accounts</small><div class="stat-decoration"></div></article>
+                <article class="stat-card"><div class="stat-top"><span>Active accounts</span><span class="stat-symbol">↗</span></div><strong data-count="{{ active_users }}">{{ active_users }}</strong><small>Currently active users</small></article>
+                <article class="stat-card"><div class="stat-top"><span>Inactive accounts</span><span class="stat-symbol">◷</span></div><strong data-count="{{ inactive_users }}">{{ inactive_users }}</strong><small>Accounts on hold</small></article>
+                <article class="stat-card"><div class="stat-top"><span>Administrators</span><span class="stat-symbol">⌑</span></div><strong data-count="{{ total_admins }}">{{ total_admins }}</strong><small>Privileged accounts</small></article>
+            </section>
+            <section class="analytics-grid">
+                <article class="admin-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">TRAFFIC OVERVIEW</span><h2>Website visits</h2><p>Daily visits over the last seven days.</p></div><span class="chart-period">LAST 7 DAYS</span></div><div class="chart-wrap"><canvas id="visits-chart"></canvas></div></article>
+                <div class="analytics-side"><article class="analytics-mini-card"><span class="mini-card-icon">↗</span><span class="eyebrow">VISITS TODAY</span><strong>{{ visits_today }}</strong><small>Recorded homepage visits</small></article><article class="analytics-mini-card"><span class="mini-card-icon">◎</span><span class="eyebrow">UNIQUE VISITORS</span><strong>{{ unique_visitors }}</strong><small>Distinct visitors · last 7 days</small></article></div>
+            </section>
+            <section class="admin-panel" id="users-section">
+                <div class="panel-heading"><div><span class="eyebrow">PEOPLE</span><h2>User accounts</h2><p>View and manage registered accounts.</p></div><div class="table-tools"><label class="search-box"><span>⌕</span><input type="search" id="user-search" placeholder="Search users..." aria-label="Search users"></label><select id="status-filter" aria-label="Filter users"><option value="all">All accounts</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="admin">Administrators</option></select></div></div>
+                <div class="table-wrap"><table class="data-table" id="users-table"><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>JOINED</th><th>ACTION</th></tr></thead><tbody>
+                {% for user in users %}
+                <tr data-search="{{ (user[1] ~ ' ' ~ user[2])|lower }}" data-status="{{ user[4] }}" data-role="{{ user[3] }}">
+                    <td><div class="user-cell">{% if user[6] %}<img class="mini-avatar mini-photo" src="{{ url_for('static', filename=user[6]) }}" alt="{{ user[1] }} profile photo">{% else %}<span class="mini-avatar">{{ (user[1] or 'U')[:1]|upper }}</span>{% endif %}<b>{{ user[1] }}</b></div></td>
+                    <td class="muted-cell">{{ user[2] }}</td><td><span class="role-pill {{ user[3] }}">{{ user[3] }}</span></td>
+                    <td><span class="status-pill {{ user[4] }}"><i></i>{{ user[4] }}</span></td>
+                    <td class="muted-cell">{{ user[5].strftime("%d %b %Y") if user[5] else "—" }}</td>
+                    <td>{% if user[3] != 'admin' and user[0] != session['user_id'] %}<form method="POST" action="/admin/user/{{ user[0] }}/status" onsubmit="return confirm('Change this account status?')"><button class="table-action {{ 'deactivate' if user[4] == 'active' else 'activate' }}" type="submit">{{ 'Deactivate' if user[4] == 'active' else 'Activate' }}</button></form>{% else %}<span class="protected-label">Protected</span>{% endif %}</td>
+                </tr>
+                {% else %}<tr><td colspan="6" class="empty-state">No user accounts to display yet.</td></tr>{% endfor %}
+                </tbody></table><div class="empty-state hidden" id="no-users">No matching accounts found.</div></div>
+                <div class="table-footer"><span>Showing <b id="visible-count">{{ users|length }}</b> of {{ users|length }} accounts</span><span>Account information</span></div>
+            </section>
+            <section class="admin-panel activity-panel" id="activity-section">
+                <div class="panel-heading"><div><span class="eyebrow">RECENT EVENTS</span><h2>Activity log</h2><p>A quick look at recent account activity.</p></div><span class="activity-count">{{ activities|length }} recent events</span></div>
+                {% if activities %}<div class="activity-list">{% for activity in activities %}<div class="activity-row"><span class="activity-marker">↗</span><div class="activity-description"><b>{{ activity[0] }}</b><span>{{ activity[1] }}</span></div><time>{{ activity[2].strftime("%d %b %Y · %H:%M") if activity[2] else "" }}</time></div>{% endfor %}</div>{% else %}<div class="empty-state">No activity has been recorded yet.</div>{% endif %}
+            </section>
+            <footer class="admin-footer"><span>TechNerd Dev<span class="brand-dot">.</span> <small>Administration</small></span><span>Manage thoughtfully. Build trust.</span></footer>
+        </div>
+    </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const visitCanvas = document.getElementById('visits-chart');
+if (visitCanvas && window.Chart) {
+    new Chart(visitCanvas, {
+        type: 'line',
+        data: { labels: {{ visit_labels|safe }}, datasets: [{ label: 'Visits', data: {{ visit_values|safe }}, borderColor: '#36a58d', backgroundColor: 'rgba(54,165,141,.13)', fill: true, tension: .38, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#36a58d' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#edf1ef' } }, x: { grid: { display: false } } } }
+    });
+}
+</script>
+{% endblock %}
