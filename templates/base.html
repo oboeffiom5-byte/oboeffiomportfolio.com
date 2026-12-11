@@ -1,16 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f5f9ff"><meta name="description" content="Divine Obo Effiom — Backend Developer building thoughtful web experiences with Python, Flask, Django and PostgreSQL.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f9ff">
+
+<meta name="description" content="{% block meta_description %}Divine Obo Effiom is a Backend Developer and founder of TechNerd Dev, building thoughtful web applications with Python, Flask, Django and PostgreSQL.{% endblock %}">
+
+<meta name="author" content="Divine Obo Effiom">
+<meta name="robots" content="index, follow">
+
 <title>{% block title %}Divine Obo Effiom — TechNerd Dev{% endblock %}</title>
-<meta name="google-site-verification" content="Ni1gt3-h6qBMy90ZssiOC9ygPHtjvzqiNMb4w9UnQnM" />
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- Google Search Console Verification -->
+<meta name="google-site-verification" content="Ni1gt3-h6qBMy90ZssiOC9ygPHtjvzqiNMb4w9UnQnM">
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://oboeffiomportfolio-com.vercel.app{{ request.path }}">
+
+<!-- Open Graph Metadata -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TechNerd Dev">
+<meta property="og:title" content="{% block og_title %}Divine Obo Effiom — Backend Developer | TechNerd Dev{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Explore the portfolio, projects and backend development work of Divine Obo Effiom.{% endblock %}">
+<meta property="og:url" content="https://oboeffiomportfolio-com.vercel.app{{ request.path }}">
+
+<!-- Twitter / X Metadata -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{% block twitter_title %}Divine Obo Effiom | TechNerd Dev{% endblock %}">
+<meta name="twitter:description" content="{% block twitter_description %}Backend Developer specializing in Python, Flask, Django and PostgreSQL.{% endblock %}">
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://oboeffiomportfolio-com.vercel.app/#person",
+  "name": "Divine Obo Effiom",
+  "url": "https://oboeffiomportfolio-com.vercel.app/",
+  "jobTitle": "Backend Developer",
+  "description": "Backend Developer working with Python, Flask, Django, PostgreSQL and AI integration.",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "TechNerd Dev",
+    "url": "https://oboeffiomportfolio-com.vercel.app/"
+  },
+  "sameAs": [
+    "https://github.com/oboeffiom5-byte",
+    "https://linkedin.com/in/effiom-obo-476a75448"
+  ],
+  "knowsAbout": [
+    "Python",
+    "Flask",
+    "Django",
+    "PostgreSQL",
+    "Backend Development",
+    "Web Development",
+    "Google Gemini"
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css"><link rel="stylesheet" href="/static/css/portfolio.css">
+
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/portfolio.css">
+
 {% block head %}{% endblock %}
-</head><body class="portfolio-body">
-<div class="ambient-field" aria-hidden="true"><span class="ambient-orb orb-a"></span><span class="ambient-orb orb-b"></span><span class="ambient-orb orb-c"></span><canvas id="particle-canvas"></canvas></div>
+</head>
+
+<body class="portfolio-body">
+
+<div class="ambient-field" aria-hidden="true">
+    <span class="ambient-orb orb-a"></span>
+    <span class="ambient-orb orb-b"></span>
+    <span class="ambient-orb orb-c"></span>
+    <canvas id="particle-canvas"></canvas>
+</div>
+
 {% block content %}{% endblock %}
-<script src="/static/js/main.js"></script><script src="/static/js/portfolio.js"></script>{% block scripts %}{% endblock %}
-</body></html>
+
+<script src="/static/js/main.js"></script>
+<script src="/static/js/portfolio.js"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
