@@ -1,0 +1,24 @@
+{% extends "account_base.html" %}
+{% block title %}Your dashboard · TechNerd Dev{% endblock %}
+{% block content %}
+<div class="account-layout">
+    <aside class="account-sidebar" id="account-sidebar">
+        <a class="brand sidebar-brand" href="/dashboard"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></a>
+        <span class="sidebar-label">MY WORKSPACE</span>
+        <a class="side-link active" href="/dashboard"><span>▦</span> Overview</a>
+        <a class="side-link" href="/profile"><span>◎</span> My profile</a>
+        <a class="side-link" href="/settings"><span>⚙</span> Account settings</a>
+        <div class="sidebar-bottom"><div class="sidebar-profile">{% if profile_image %}<img class="avatar avatar-photo" src="{{ url_for('static', filename=profile_image) }}" alt="Profile photo">{% else %}<span class="avatar">{{ username[:1]|upper }}</span>{% endif %}<span><b>{{ username }}</b><small>Member account</small></span></div><a class="side-logout" href="/logout">Sign out <span>↗</span></a></div>
+    </aside>
+    <main class="account-main">
+        <header class="account-topbar"><button class="menu-toggle" id="account-menu-toggle" aria-label="Toggle menu">☰</button><div><span class="eyebrow">MY WORKSPACE / OVERVIEW</span><h1>Dashboard</h1></div><a class="top-profile-link" href="/profile">{% if profile_image %}<img class="avatar avatar-photo" src="{{ url_for('static', filename=profile_image) }}" alt="Profile photo">{% else %}<span class="avatar">{{ username[:1]|upper }}</span>{% endif %}</a></header>
+        <div class="account-content">
+            <div class="welcome-line"><span class="eyebrow">YOUR PERSONAL SPACE</span><span class="today-label" id="today-label"></span></div>
+            <section class="welcome-card"><div class="welcome-copy"><span class="welcome-kicker">GOOD TO HAVE YOU HERE</span><h1>Welcome, {{ username }}<span class="brand-dot">.</span></h1><p>Your account is ready. Manage your personal details, keep your profile up to date and adjust your account security whenever you need to.</p><div class="welcome-actions"><a class="button button-light" href="/profile">Manage profile <span>↗</span></a></div></div><div class="welcome-art"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-star">✳</div>{% if profile_image %}<img class="dashboard-profile-photo" src="{{ url_for('static', filename=profile_image) }}" alt="Your profile photo">{% else %}<div class="art-core">{{ username[:1]|upper }}</div>{% endif %}</div></section>
+            <div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>Your account tools</h2></div></div>
+            <div class="user-info-grid"><a class="info-card account-tool-card" href="/profile"><span class="info-icon">◎</span><span class="info-label">PERSONAL DETAILS</span><h3>My profile</h3><p>Update your name, email address and profile picture.</p><span class="tool-arrow">Open profile ↗</span></a><a class="info-card account-tool-card" href="/settings"><span class="info-icon">⌑</span><span class="info-label">ACCOUNT SECURITY</span><h3>Settings</h3><p>Change your password and keep your account secure.</p><span class="tool-arrow">Open settings ↗</span></a><article class="info-card"><span class="info-icon">✳</span><span class="info-label">ACCOUNT STATUS</span><h3>You're all set</h3><p>Your account is active and you're successfully signed in.</p></article></div>
+            <footer class="app-footer"><span>TechNerd Dev<span class="brand-dot">.</span></span><span>A little more clarity, every day.</span></footer>
+        </div>
+    </main>
+</div>
+{% endblock %}
