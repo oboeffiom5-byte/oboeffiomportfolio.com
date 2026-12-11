@@ -1,0 +1,23 @@
+{% extends "account_base.html" %}
+{% block title %}Administrator access · TechNerd Dev{% endblock %}
+{% block content %}
+<main class="admin-auth-shell">
+    <a class="brand admin-brand" href="/login"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></a>
+    <section class="admin-auth-card">
+        <div class="admin-shield">⌑</div>
+        <span class="eyebrow">RESTRICTED AREA</span>
+        <h1>Administrator<br>sign in<span class="brand-dot">.</span></h1>
+        <p class="admin-intro">This area is reserved for authorised administrators.</p>
+        {% if message %}<div class="alert error">{{ message }}</div>{% endif %}
+        <form method="POST" action="/admin/login" class="auth-form">
+            <label for="email">Administrator email</label>
+            <div class="input-wrap"><span class="input-icon">✉</span><input type="email" id="email" name="email" placeholder="admin@example.com" autocomplete="username" required></div>
+            <label for="password">Password</label>
+            <div class="input-wrap"><span class="input-icon">⌑</span><input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button">Show</button></div>
+            <button class="primary-button admin-button" type="submit"><span>Access dashboard</span><span class="button-arrow">↗</span></button>
+        </form>
+        <a class="back-link" href="/">← Back to home</a><a class="back-link" href="/login">← Back to user sign in</a>
+    </section>
+    <p class="admin-footnote"><span class="secure-dot"></span> Protected administrator access</p>
+</main>
+{% endblock %}
