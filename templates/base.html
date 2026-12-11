@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f9ff"><meta name="description" content="Divine Obo Effiom — Backend Developer building thoughtful web experiences with Python, Flask, Django and PostgreSQL.">
+<title>{% block title %}Divine Obo Effiom — TechNerd Dev{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css"><link rel="stylesheet" href="/static/css/portfolio.css">
+{% block head %}{% endblock %}
+</head><body class="portfolio-body">
+<div class="ambient-field" aria-hidden="true"><span class="ambient-orb orb-a"></span><span class="ambient-orb orb-b"></span><span class="ambient-orb orb-c"></span><canvas id="particle-canvas"></canvas></div>
+{% block content %}{% endblock %}
+<script src="/static/js/main.js"></script><script src="/static/js/portfolio.js"></script>{% block scripts %}{% endblock %}
+</body></html>
