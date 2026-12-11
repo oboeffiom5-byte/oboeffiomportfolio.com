@@ -1,0 +1,33 @@
+{% extends "account_base.html" %}
+{% block title %}Welcome back · TechNerd Dev{% endblock %}
+{% block content %}
+<main class="auth-layout">
+    <section class="auth-showcase">
+        <a class="brand" href="/"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></a>
+        <div class="showcase-copy">
+            <span class="eyebrow"><span class="eyebrow-line"></span> YOUR SPACE, YOUR PACE</span>
+            <h1>A better way<br>to <span>stay connected.</span></h1>
+            <p>A calm, secure space to manage your account and keep everything in one place.</p>
+            <div class="showcase-orbit"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">N</div><span class="orbit-dot dot-a"></span><span class="orbit-dot dot-b"></span></div>
+        </div>
+        <div class="showcase-footer"><span>Thoughtfully designed.</span><span>Built around you <b>✳</b></span></div>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            <div class="mobile-brand brand"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></div>
+            <div class="form-heading"><span class="eyebrow">YOUR ACCOUNT</span><h2>Welcome back</h2><p>Enter your details to pick up where you left off.</p></div>
+            {% if message %}<div class="alert {{ message_type|default('error') }}">{{ message }}</div>{% endif %}
+            <form method="POST" action="/login" class="auth-form">
+                <label for="email">Email address</label>
+                <div class="input-wrap"><span class="input-icon">✉</span><input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required></div>
+                <div class="label-row"><label for="password">Password</label><span class="quiet-label">Keep it private</span></div>
+                <div class="input-wrap"><span class="input-icon">⌑</span><input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-label="Show password">Show</button></div>
+                <button class="primary-button" type="submit"><span>Sign in</span><span class="button-arrow">↗</span></button>
+            </form>
+            <p class="form-switch">New to TechNerd Dev? <a href="/signup">Create an account <span>↗</span></a></p>
+            <div class="auth-home-link"><a href="/">← Back to home</a></div>
+            <div class="form-bottom"><span class="secure-note"><span class="secure-dot"></span> Secure sign-in</span><a href="/admin/login" class="admin-entry">Administrator access</a></div>
+        </div>
+    </section>
+</main>
+{% endblock %}
