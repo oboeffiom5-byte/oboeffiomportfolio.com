@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect
+from flask import Flask, render_template, request, session, redirect, Response
 import os
 import json
 import uuid
@@ -12,8 +12,10 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key-before-deployment")
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
+
 UPLOAD_FOLDER = os.path.join("static", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 
@@ -35,6 +37,7 @@ def create_tables(connection):
             profile_image TEXT
         )
     """)
+
     cursor.execute("ALTER TABLE people ADD COLUMN IF NOT EXISTS profile_image TEXT")
 
     cursor.execute("""
@@ -63,6 +66,45 @@ def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+# ------------------------------------------------------------
+# GOOGLE SEO: SITEMAP
+# ------------------------------------------------------------
+@app.route("/sitemap.xml")
+def sitemap():
+    website_url = "https://oboeffiomportfolio-com.vercel.app"
+
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>{website_url}/</loc>
+    </url>
+    <url>
+        <loc>{website_url}/about</loc>
+    </url>
+    <url>
+        <loc>{website_url}/work</loc>
+    </url>
+    <url>
+        <loc>{website_url}/contact</loc>
+    </url>
+</urlset>
+"""
+
+    return Response(xml, mimetype="application/xml")
+
+
+# ------------------------------------------------------------
+# GOOGLE SEO: ROBOTS.TXT
+# ------------------------------------------------------------
+@app.route("/robots.txt")
+def robots():
+    content = """User-agent: *
+Allow: /
+
+Sitemap: https://oboeffiomportfolio-com.vercel.app/sitemap.xml
+"""
+
+    return Response(content, mimetype="text/plain")
 
 
 # ------------------------------------------------------------
@@ -72,13 +114,16 @@ def allowed_file(filename):
 def about():
     return render_template("about.html")
 
+
 @app.route("/work")
 def work():
     return render_template("work.html")
 
+
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
+
 
 # ------------------------------------------------------------
 # HOME
@@ -86,18 +131,27 @@ def contact():
 @app.route("/")
 def home():
     try:
-        connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+        connection = psycopg2.connect(
+            os.getenv("DATABASE_URL"),
+            sslmode=os.getenv("DB_SSLMODE", "prefer")
+        )
+
         create_tables(connection)
+
         cursor = connection.cursor()
+
         if "visitor_id" not in session:
             session["visitor_id"] = str(uuid.uuid4())
+
         cursor.execute(
             "INSERT INTO site_visits (visitor_id, page) VALUES (%s, %s)",
             (session["visitor_id"], "/")
         )
+
         connection.commit()
         cursor.close()
         connection.close()
+
     except Exception:
         pass
 
@@ -126,37 +180,66 @@ def signup():
         password = request.form["password"]
 
         try:
-            connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+            connection = psycopg2.connect(
+                os.getenv("DATABASE_URL"),
+                sslmode=os.getenv("DB_SSLMODE", "prefer")
+            )
+
             create_tables(connection)
+
             cursor = connection.cursor()
-            cursor.execute("SELECT id FROM people WHERE email = %s", (email,))
+
+            cursor.execute(
+                "SELECT id FROM people WHERE email = %s",
+                (email,)
+            )
+
             existing_user = cursor.fetchone()
 
             if existing_user:
                 message = "An account with this email already exists."
+
             elif len(password) < 8:
                 message = "Your password must contain at least 8 characters."
+
             else:
                 hashed_password = generate_password_hash(password)
+
                 cursor.execute(
-                    "INSERT INTO people (username, email, password) VALUES (%s, %s, %s) RETURNING id",
+                    """
+                    INSERT INTO people (username, email, password)
+                    VALUES (%s, %s, %s)
+                    RETURNING id
+                    """,
                     (username, email, hashed_password)
                 )
+
                 new_user = cursor.fetchone()
+
                 cursor.execute(
-                    "INSERT INTO user_activities (user_id, action) VALUES (%s, %s)",
+                    """
+                    INSERT INTO user_activities (user_id, action)
+                    VALUES (%s, %s)
+                    """,
                     (new_user[0], "Created an account")
                 )
+
                 connection.commit()
+
                 message = "Your account has been created. You can now log in."
                 message_type = "success"
 
             cursor.close()
             connection.close()
+
         except Exception:
             message = "We couldn't connect to the database. Check your DATABASE_URL and try again."
 
-    return render_template("signup.html", message=message, message_type=message_type)
+    return render_template(
+        "signup.html",
+        message=message,
+        message_type=message_type
+    )
 
 
 # ------------------------------------------------------------
@@ -171,44 +254,71 @@ def login():
         password = request.form["password"]
 
         try:
-            connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+            connection = psycopg2.connect(
+                os.getenv("DATABASE_URL"),
+                sslmode=os.getenv("DB_SSLMODE", "prefer")
+            )
+
             create_tables(connection)
+
             cursor = connection.cursor()
+
             cursor.execute(
-                "SELECT id, username, email, password, role, status, profile_image FROM people WHERE email = %s",
+                """
+                SELECT id, username, email, password, role, status, profile_image
+                FROM people
+                WHERE email = %s
+                """,
                 (email,)
             )
+
             user = cursor.fetchone()
 
             if user is None:
                 message = "We couldn't find an account with that email."
+
             elif not check_password_hash(user[3], password):
                 message = "The password you entered is incorrect."
+
             elif user[5] != "active":
                 message = "This account is inactive. Please contact an administrator."
+
             else:
                 session.clear()
+
                 session["user_id"] = user[0]
                 session["username"] = user[1]
                 session["role"] = user[4]
                 session["profile_image"] = user[6]
+
                 cursor.execute(
-                    "INSERT INTO user_activities (user_id, action) VALUES (%s, %s)",
+                    """
+                    INSERT INTO user_activities (user_id, action)
+                    VALUES (%s, %s)
+                    """,
                     (user[0], "Logged in")
                 )
+
                 connection.commit()
                 cursor.close()
                 connection.close()
+
                 if user[4] == "admin":
                     return redirect("/admin/dashboard")
+
                 return redirect("/dashboard")
 
             cursor.close()
             connection.close()
+
         except Exception:
             message = "We couldn't connect to the database. Check your DATABASE_URL and try again."
 
-    return render_template("login.html", message=message, message_type="error")
+    return render_template(
+        "login.html",
+        message=message,
+        message_type="error"
+    )
 
 
 # ------------------------------------------------------------
@@ -218,21 +328,38 @@ def login():
 def dashboard():
     if "user_id" not in session:
         return redirect("/login")
+
     if session.get("role") == "admin":
         return redirect("/admin/dashboard")
 
     try:
-        connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+        connection = psycopg2.connect(
+            os.getenv("DATABASE_URL"),
+            sslmode=os.getenv("DB_SSLMODE", "prefer")
+        )
+
         cursor = connection.cursor()
-        cursor.execute("SELECT profile_image FROM people WHERE id = %s", (session["user_id"],))
+
+        cursor.execute(
+            "SELECT profile_image FROM people WHERE id = %s",
+            (session["user_id"],)
+        )
+
         result = cursor.fetchone()
+
         profile_image = result[0] if result else None
+
         cursor.close()
         connection.close()
+
     except Exception:
         profile_image = session.get("profile_image")
 
-    return render_template("dashboard.html", username=session["username"], profile_image=profile_image)
+    return render_template(
+        "dashboard.html",
+        username=session["username"],
+        profile_image=profile_image
+    )
 
 
 # ------------------------------------------------------------
@@ -247,52 +374,104 @@ def profile():
     message_type = "success"
 
     try:
-        connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+        connection = psycopg2.connect(
+            os.getenv("DATABASE_URL"),
+            sslmode=os.getenv("DB_SSLMODE", "prefer")
+        )
+
         create_tables(connection)
+
         cursor = connection.cursor()
 
         if request.method == "POST":
             username = request.form["username"].strip()
             email = request.form["email"].strip().lower()
-            cursor.execute("SELECT id FROM people WHERE email = %s AND id != %s", (email, session["user_id"]))
+
+            cursor.execute(
+                "SELECT id FROM people WHERE email = %s AND id != %s",
+                (email, session["user_id"])
+            )
+
             existing_email = cursor.fetchone()
 
             if existing_email:
                 message = "That email address is already in use."
                 message_type = "error"
+
             elif not username or not email:
                 message = "Name and email are required."
                 message_type = "error"
+
             else:
-                cursor.execute("UPDATE people SET username = %s, email = %s WHERE id = %s", (username, email, session["user_id"]))
+                cursor.execute(
+                    """
+                    UPDATE people
+                    SET username = %s, email = %s
+                    WHERE id = %s
+                    """,
+                    (username, email, session["user_id"])
+                )
+
                 session["username"] = username
+
                 message = "Your profile details have been updated."
 
             photo = request.files.get("profile_image")
+
             if photo and photo.filename:
                 if allowed_file(photo.filename):
-                    filename = secure_filename(str(session["user_id"]) + "_" + photo.filename)
+                    filename = secure_filename(
+                        str(session["user_id"]) + "_" + photo.filename
+                    )
+
                     photo.save(os.path.join(UPLOAD_FOLDER, filename))
-                    cursor.execute("UPDATE people SET profile_image = %s WHERE id = %s", ("uploads/" + filename, session["user_id"]))
+
+                    cursor.execute(
+                        "UPDATE people SET profile_image = %s WHERE id = %s",
+                        ("uploads/" + filename, session["user_id"])
+                    )
+
                     session["profile_image"] = "uploads/" + filename
+
                     message = "Your profile has been updated."
                     message_type = "success"
+
                 else:
                     message = "Please upload a PNG, JPG, JPEG or WEBP image."
                     message_type = "error"
 
             connection.commit()
 
-        cursor.execute("SELECT username, email, profile_image FROM people WHERE id = %s", (session["user_id"],))
+        cursor.execute(
+            """
+            SELECT username, email, profile_image
+            FROM people
+            WHERE id = %s
+            """,
+            (session["user_id"],)
+        )
+
         person = cursor.fetchone()
+
         cursor.close()
         connection.close()
+
     except Exception:
-        person = (session.get("username"), "", session.get("profile_image"))
+        person = (
+            session.get("username"),
+            "",
+            session.get("profile_image")
+        )
+
         message = "We couldn't load your profile. Check your database connection."
         message_type = "error"
 
-    return render_template("profile.html", person=person, message=message, message_type=message_type)
+    return render_template(
+        "profile.html",
+        person=person,
+        message=message,
+        message_type=message_type
+    )
 
 
 # ------------------------------------------------------------
@@ -312,33 +491,74 @@ def settings():
         confirm_password = request.form["confirm_password"]
 
         try:
-            connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+            connection = psycopg2.connect(
+                os.getenv("DATABASE_URL"),
+                sslmode=os.getenv("DB_SSLMODE", "prefer")
+            )
+
             cursor = connection.cursor()
-            cursor.execute("SELECT password FROM people WHERE id = %s", (session["user_id"],))
+
+            cursor.execute(
+                "SELECT password FROM people WHERE id = %s",
+                (session["user_id"],)
+            )
+
             stored_password = cursor.fetchone()
 
-            if not stored_password or not check_password_hash(stored_password[0], current_password):
+            if not stored_password or not check_password_hash(
+                stored_password[0], current_password
+            ):
                 message = "Your current password is incorrect."
                 message_type = "error"
+
             elif len(new_password) < 8:
                 message = "Your new password must contain at least 8 characters."
                 message_type = "error"
+
             elif new_password != confirm_password:
                 message = "The new passwords do not match."
                 message_type = "error"
+
             else:
-                cursor.execute("UPDATE people SET password = %s WHERE id = %s", (generate_password_hash(new_password), session["user_id"]))
-                cursor.execute("INSERT INTO user_activities (user_id, action) VALUES (%s, %s)", (session["user_id"], "Changed account password"))
+                cursor.execute(
+                    """
+                    UPDATE people
+                    SET password = %s
+                    WHERE id = %s
+                    """,
+                    (
+                        generate_password_hash(new_password),
+                        session["user_id"]
+                    )
+                )
+
+                cursor.execute(
+                    """
+                    INSERT INTO user_activities (user_id, action)
+                    VALUES (%s, %s)
+                    """,
+                    (
+                        session["user_id"],
+                        "Changed account password"
+                    )
+                )
+
                 connection.commit()
+
                 message = "Your password has been changed successfully."
 
             cursor.close()
             connection.close()
+
         except Exception:
             message = "We couldn't update your password. Please try again."
             message_type = "error"
 
-    return render_template("settings.html", message=message, message_type=message_type)
+    return render_template(
+        "settings.html",
+        message=message,
+        message_type=message_type
+    )
 
 
 # ------------------------------------------------------------
@@ -351,37 +571,70 @@ def admin_login():
     if request.method == "POST":
         email = request.form["email"].strip().lower()
         password = request.form["password"]
+
         try:
-            connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+            connection = psycopg2.connect(
+                os.getenv("DATABASE_URL"),
+                sslmode=os.getenv("DB_SSLMODE", "prefer")
+            )
+
             create_tables(connection)
+
             cursor = connection.cursor()
-            cursor.execute("SELECT id, username, email, password, role, status, profile_image FROM people WHERE email = %s AND role = 'admin'", (email,))
+
+            cursor.execute(
+                """
+                SELECT id, username, email, password, role, status, profile_image
+                FROM people
+                WHERE email = %s AND role = 'admin'
+                """,
+                (email,)
+            )
+
             admin = cursor.fetchone()
 
             if admin is None:
                 message = "No administrator account was found with that email."
+
             elif not check_password_hash(admin[3], password):
                 message = "The password you entered is incorrect."
+
             elif admin[5] != "active":
                 message = "This administrator account is inactive."
+
             else:
                 session.clear()
+
                 session["user_id"] = admin[0]
                 session["username"] = admin[1]
                 session["role"] = admin[4]
                 session["profile_image"] = admin[6]
-                cursor.execute("INSERT INTO user_activities (user_id, action) VALUES (%s, %s)", (admin[0], "Administrator logged in"))
+
+                cursor.execute(
+                    """
+                    INSERT INTO user_activities (user_id, action)
+                    VALUES (%s, %s)
+                    """,
+                    (admin[0], "Administrator logged in")
+                )
+
                 connection.commit()
                 cursor.close()
                 connection.close()
+
                 return redirect("/admin/dashboard")
 
             cursor.close()
             connection.close()
+
         except Exception:
             message = "We couldn't connect to the database. Check your DATABASE_URL and try again."
 
-    return render_template("admin_login.html", message=message, message_type="error")
+    return render_template(
+        "admin_login.html",
+        message=message,
+        message_type="error"
+    )
 
 
 # ------------------------------------------------------------
@@ -393,93 +646,55 @@ def admin_dashboard():
         return redirect("/admin/login")
 
     try:
-        connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
+        connection = psycopg2.connect(
+            os.getenv("DATABASE_URL"),
+            sslmode=os.getenv("DB_SSLMODE", "prefer")
+        )
+
         create_tables(connection)
+
         cursor = connection.cursor()
+
         cursor.execute("SELECT COUNT(*) FROM people")
         total_users = cursor.fetchone()[0]
+
         cursor.execute("SELECT COUNT(*) FROM people WHERE role = 'admin'")
         total_admins = cursor.fetchone()[0]
+
         cursor.execute("SELECT COUNT(*) FROM people WHERE status = 'active'")
         active_users = cursor.fetchone()[0]
+
         cursor.execute("SELECT COUNT(*) FROM people WHERE status = 'inactive'")
         inactive_users = cursor.fetchone()[0]
-        cursor.execute("SELECT id, username, email, role, status, created_at, profile_image FROM people ORDER BY id DESC")
+
+        cursor.execute(
+            """
+            SELECT id, username, email, role, status, created_at, profile_image
+            FROM people
+            ORDER BY id DESC
+            """
+        )
+
         users = cursor.fetchall()
+
         cursor.execute("""
             SELECT people.username, user_activities.action, user_activities.created_at
-            FROM user_activities JOIN people ON user_activities.user_id = people.id
-            ORDER BY user_activities.id DESC LIMIT 12
+            FROM user_activities
+            JOIN people ON user_activities.user_id = people.id
+            ORDER BY user_activities.id DESC
+            LIMIT 12
         """)
+
         activities = cursor.fetchall()
+
         cursor.execute("""
-            SELECT TO_CHAR(day_list.day, 'Dy') AS day_name, COUNT(site_visits.id)
-            FROM generate_series(CURRENT_DATE - INTERVAL '6 days', CURRENT_DATE, INTERVAL '1 day') AS day_list(day)
-            LEFT JOIN site_visits ON DATE(site_visits.visited_at) = DATE(day_list.day)
-            GROUP BY day_list.day ORDER BY day_list.day
-        """)
-        visit_rows = cursor.fetchall()
-        visit_labels = [row[0] for row in visit_rows]
-        visit_values = [row[1] for row in visit_rows]
-        cursor.execute("SELECT COUNT(*) FROM site_visits WHERE visited_at >= CURRENT_DATE")
-        visits_today = cursor.fetchone()[0]
-        cursor.execute("SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE visited_at >= CURRENT_DATE - INTERVAL '6 days'")
-        unique_visitors = cursor.fetchone()[0]
-        cursor.close()
-        connection.close()
-
-        return render_template(
-            "admin_dashboard.html", username=session["username"], total_users=total_users,
-            total_admins=total_admins, active_users=active_users, inactive_users=inactive_users,
-            users=users, activities=activities, visits_today=visits_today,
-            unique_visitors=unique_visitors, visit_labels=json.dumps(visit_labels),
-            visit_values=json.dumps(visit_values), profile_image=session.get("profile_image")
-        )
-    except Exception:
-        return render_template(
-            "admin_dashboard.html", username=session["username"], database_error=True,
-            total_users=0, total_admins=0, active_users=0, inactive_users=0,
-            users=[], activities=[], visits_today=0, unique_visitors=0,
-            visit_labels="[]", visit_values="[]", profile_image=session.get("profile_image")
-        )
-
-
-# ------------------------------------------------------------
-# CHANGE USER STATUS
-# ------------------------------------------------------------
-@app.route("/admin/user/<int:user_id>/status", methods=["POST"])
-def change_user_status(user_id):
-    if "user_id" not in session or session.get("role") != "admin":
-        return redirect("/admin/login")
-    if user_id == session["user_id"]:
-        return redirect("/admin/dashboard")
-
-    try:
-        connection = psycopg2.connect(os.getenv("DATABASE_URL"), sslmode=os.getenv("DB_SSLMODE", "prefer"))
-        create_tables(connection)
-        cursor = connection.cursor()
-        cursor.execute("SELECT status, role FROM people WHERE id = %s", (user_id,))
-        target_user = cursor.fetchone()
-        if target_user and target_user[1] != "admin":
-            new_status = "inactive" if target_user[0] == "active" else "active"
-            cursor.execute("UPDATE people SET status = %s WHERE id = %s", (new_status, user_id))
-            cursor.execute("INSERT INTO user_activities (user_id, action) VALUES (%s, %s)", (session["user_id"], "Changed user account status to " + new_status))
-            connection.commit()
-        cursor.close()
-        connection.close()
-    except Exception:
-        pass
-    return redirect("/admin/dashboard")
-
-
-# ------------------------------------------------------------
-# LOGOUT
-# ------------------------------------------------------------
-@app.route("/logout")
-def logout():
-    session.clear()
-    return redirect("/")
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
+            SELECT TO_CHAR(day_list.day, 'Dy') AS day_name,
+                   COUNT(site_visits.id)
+            FROM generate_series(
+                CURRENT_DATE - INTERVAL '6 days',
+                CURRENT_DATE,
+                INTERVAL '1 day'
+            ) AS day_list(day)
+            LEFT JOIN site_visits
+                ON DATE(site_visits.visited_at) = DATE(day_list.day)
+            GROUP BY day_list.day
