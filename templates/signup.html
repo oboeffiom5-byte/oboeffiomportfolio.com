@@ -1,0 +1,36 @@
+{% extends "account_base.html" %}
+{% block title %}Create account · TechNerd Dev{% endblock %}
+{% block content %}
+<main class="auth-layout">
+    <section class="auth-showcase">
+        <a class="brand" href="/"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></a>
+        <div class="showcase-copy">
+            <span class="eyebrow"><span class="eyebrow-line"></span> A FRESH START</span>
+            <h1>Make room for<br><span>what matters.</span></h1>
+            <p>Create your account and enjoy a simpler, more considered way to manage your space.</p>
+            <div class="feature-stack"><div class="feature-item"><span class="feature-icon">✳</span><span><b>Simple by design</b><small>Everything where you expect it.</small></span></div><div class="feature-item"><span class="feature-icon">⌑</span><span><b>Privacy comes first</b><small>Your password is securely protected.</small></span></div></div>
+        </div>
+        <div class="showcase-footer"><span>Thoughtfully designed.</span><span>Built around you <b>✳</b></span></div>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            <div class="mobile-brand brand"><span class="brand-mark">T</span><span>TechNerd Dev<span class="brand-dot">.</span></span></div>
+            <div class="form-heading"><span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p>It only takes a moment to get set up.</p></div>
+            {% if message %}<div class="alert {{ message_type|default('error') }}">{{ message }}</div>{% endif %}
+            <form method="POST" action="/signup" class="auth-form">
+                <label for="username">Your name</label>
+                <div class="input-wrap"><span class="input-icon">◎</span><input type="text" id="username" name="username" placeholder="How should we call you?" autocomplete="username" required></div>
+                <label for="email">Email address</label>
+                <div class="input-wrap"><span class="input-icon">✉</span><input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required></div>
+                <label for="password">Create password</label>
+                <div class="input-wrap"><span class="input-icon">⌑</span><input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required><button class="password-toggle" type="button" aria-label="Show password">Show</button></div>
+                <div class="password-strength"><span></span><span></span><span></span><small>Use at least 8 characters</small></div>
+                <button class="primary-button" type="submit"><span>Create account</span><span class="button-arrow">↗</span></button>
+            </form>
+            <p class="form-switch">Already have an account? <a href="/login">Sign in <span>↗</span></a></p>
+            <div class="auth-home-link"><a href="/">← Back to home</a></div>
+            <div class="form-bottom"><span class="secure-note"><span class="secure-dot"></span> Secure registration</span><a href="/admin/login" class="admin-entry">Administrator access</a></div>
+        </div>
+    </section>
+</main>
+{% endblock %}
