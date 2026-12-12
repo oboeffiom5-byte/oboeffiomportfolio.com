@@ -1,36 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f5f9ff">
 
-<meta name="description" content="{% block meta_description %}Divine Obo Effiom is a Backend Developer and founder of TechNerd Dev, building thoughtful web applications with Python, Flask, Django and PostgreSQL.{% endblock %}">
+<!-- BASIC SEO -->
+<meta name="description" content="{% block meta_description %}Divine Obo Effiom is a Nigerian Backend Developer specializing in Python, Flask, Django, PostgreSQL and database management. He is also a Civil Engineering student at the University of Cross River State (UNICROSS), Calabar.{% endblock %}">
 
 <meta name="author" content="Divine Obo Effiom">
 <meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f5f9ff">
 
-<title>{% block title %}Divine Obo Effiom — TechNerd Dev{% endblock %}</title>
+<title>{% block title %}Divine Obo Effiom | Backend Developer & Civil Engineering Student{% endblock %}</title>
 
-<!-- Google Search Console Verification -->
+<!-- GOOGLE SEARCH CONSOLE -->
 <meta name="google-site-verification" content="Ni1gt3-h6qBMy90ZssiOC9ygPHtjvzqiNMb4w9UnQnM">
 
-<!-- Canonical URL -->
+<!-- CANONICAL URL -->
 <link rel="canonical" href="https://oboeffiomportfolio-com.vercel.app{{ request.path }}">
 
-<!-- Open Graph Metadata -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="TechNerd Dev">
-<meta property="og:title" content="{% block og_title %}Divine Obo Effiom — Backend Developer | TechNerd Dev{% endblock %}">
-<meta property="og:description" content="{% block og_description %}Explore the portfolio, projects and backend development work of Divine Obo Effiom.{% endblock %}">
+<!-- OPEN GRAPH -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Divine Obo Effiom">
+<meta property="og:title" content="{% block og_title %}Divine Obo Effiom | Backend Developer{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Backend Developer specializing in Python, Flask, Django and PostgreSQL. Civil Engineering student at UNICROSS, Nigeria.{% endblock %}">
 <meta property="og:url" content="https://oboeffiomportfolio-com.vercel.app{{ request.path }}">
 
-<!-- Twitter / X Metadata -->
+<!-- TWITTER / X -->
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{% block twitter_title %}Divine Obo Effiom | TechNerd Dev{% endblock %}">
-<meta name="twitter:description" content="{% block twitter_description %}Backend Developer specializing in Python, Flask, Django and PostgreSQL.{% endblock %}">
+<meta name="twitter:title" content="{% block twitter_title %}Divine Obo Effiom | Backend Developer{% endblock %}">
+<meta name="twitter:description" content="{% block twitter_description %}Backend Developer, Python developer and Civil Engineering student at UNICROSS.{% endblock %}">
 
-<!-- Structured Data -->
+<!-- PERSON STRUCTURED DATA -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -39,54 +35,36 @@
   "name": "Divine Obo Effiom",
   "url": "https://oboeffiomportfolio-com.vercel.app/",
   "jobTitle": "Backend Developer",
-  "description": "Backend Developer working with Python, Flask, Django, PostgreSQL and AI integration.",
+  "description": "Divine Obo Effiom is a Nigerian Backend Developer specializing in Python, Flask, Django, PostgreSQL, database management and AI integration. He is also a Civil Engineering student at the University of Cross River State, Calabar, Nigeria.",
+  "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "University of Cross River State",
+    "alternateName": "UNICROSS",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Calabar",
+      "addressRegion": "Cross River State",
+      "addressCountry": "NG"
+    }
+  },
   "worksFor": {
     "@type": "Organization",
-    "name": "TechNerd Dev",
-    "url": "https://oboeffiomportfolio-com.vercel.app/"
+    "name": "TechNerd Dev"
   },
   "sameAs": [
     "https://github.com/oboeffiom5-byte",
     "https://linkedin.com/in/effiom-obo-476a75448"
   ],
   "knowsAbout": [
+    "Backend Development",
     "Python",
     "Flask",
     "Django",
     "PostgreSQL",
-    "Backend Development",
-    "Web Development",
-    "Google Gemini"
+    "Database Management",
+    "Artificial Intelligence Integration",
+    "Civil Engineering",
+    "Structural Engineering"
   ]
 }
 </script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="/static/css/style.css">
-<link rel="stylesheet" href="/static/css/portfolio.css">
-
-{% block head %}{% endblock %}
-</head>
-
-<body class="portfolio-body">
-
-<div class="ambient-field" aria-hidden="true">
-    <span class="ambient-orb orb-a"></span>
-    <span class="ambient-orb orb-b"></span>
-    <span class="ambient-orb orb-c"></span>
-    <canvas id="particle-canvas"></canvas>
-</div>
-
-{% block content %}{% endblock %}
-
-<script src="/static/js/main.js"></script>
-<script src="/static/js/portfolio.js"></script>
-
-{% block scripts %}{% endblock %}
-
-</body>
-</html>
