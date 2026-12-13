@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 load_dotenv()
 
 app = Flask(__name__)
+
 app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key-before-deployment")
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
 
