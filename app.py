@@ -11,7 +11,7 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.secret_key = os.getenv("SECRET_KEY", "change-this-secret-key-before-deployment")
+app.secret_key = os.getenv("SECRET_KEY")
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
 
 UPLOAD_FOLDER = os.path.join("static", "uploads")
